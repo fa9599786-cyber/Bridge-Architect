@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Bridge Architect 2D",
+  "short_name": "Bridge Builder",
+  "description": "Physics-based 2D Bridge Builder game with 50 campaign levels, Sandbox, and Challenge modes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "categories": [
+    "games",
+    "puzzle",
+    "simulation"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

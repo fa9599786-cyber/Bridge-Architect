@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Bridge Architect 2D — Physics Bridge Builder</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+
+    /* Layout & Display */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .fixed { position: fixed; }
+    .absolute { position: absolute; }
+    .relative { position: relative; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-3 { top: 0.75rem; }
+    .left-3 { left: 0.75rem; }
+    .right-3 { right: 0.75rem; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+
+    /* Flex & Grid */
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .content-start { align-content: flex-start; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    /* Spacing */
+    .p-1 { padding: 0.25rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .my-auto { margin-top: auto; margin-bottom: auto; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-px { width: 1px; }
+    .w-3 { width: 0.75rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-11 { width: 2.75rem; }
+    .w-16 { width: 4rem; }
+    .w-24 { width: 6rem; }
+    .min-w-0 { min-width: 0; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-4xl { max-width: 56rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .h-full { height: 100%; }
+    .h-0\.5 { height: 0.125rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-3 { height: 0.75rem; }
+    .h-4 { height: 1rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-11 { height: 2.75rem; }
+
+    /* Typography */
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.2; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.3; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Colors */
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-950 { color: #020617; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-yellow-300 { color: #fde047; }
+    .text-yellow-400 { color: #facc15; }
+    .text-emerald-200 { color: #a7f3d0; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-sky-200 { color: #bae6fd; }
+    .text-rose-200 { color: #fecdd3; }
+    .text-rose-300 { color: #fda4af; }
+    .text-rose-400 { color: #fb7185; }
+
+    .bg-slate-400 { background-color: #94a3b8; }
+    .bg-slate-700 { background-color: #334155; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-800\/50 { background-color: rgba(30, 41, 59, 0.5); }
+    .bg-slate-800\/60 { background-color: rgba(30, 41, 59, 0.6); }
+    .bg-slate-800\/80 { background-color: rgba(30, 41, 59, 0.8); }
+    .bg-slate-800\/90 { background-color: rgba(30, 41, 59, 0.9); }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-900\/35 { background-color: rgba(15, 23, 42, 0.35); }
+    .bg-slate-900\/50 { background-color: rgba(15, 23, 42, 0.5); }
+    .bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.7); }
+    .bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.9); }
+    .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.95); }
+    .bg-slate-950 { background-color: #020617; }
+    .bg-slate-950\/20 { background-color: rgba(2, 6, 23, 0.2); }
+    .bg-slate-950\/75 { background-color: rgba(2, 6, 23, 0.75); }
+    .bg-slate-950\/80 { background-color: rgba(2, 6, 23, 0.8); }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+    .bg-amber-500\/20 { background-color: rgba(245, 158, 11, 0.2); }
+    .bg-amber-600 { background-color: #d97706; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-yellow-300 { background-color: #fde047; }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
+    .bg-sky-500 { background-color: #0ea5e9; }
+    .bg-sky-500\/25 { background-color: rgba(14, 165, 233, 0.25); }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.15); }
+    .bg-rose-500\/25 { background-color: rgba(244, 63, 94, 0.25); }
+    .bg-rose-600 { background-color: #e11d48; }
+
+    /* Gradients */
+    .bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-from, transparent), var(--tw-via, transparent), var(--tw-to, transparent)); }
+    .bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-from, transparent), var(--tw-to, transparent)); }
+    .from-sky-950 { --tw-from: #082f49; }
+    .via-slate-900 { --tw-via: #0f172a; }
+    .to-slate-950 { --tw-to: #020617; }
+    .from-amber-500 { --tw-from: #f59e0b; }
+    .to-orange-500 { --tw-to: #f97316; }
+    .from-emerald-500 { --tw-from: #10b981; }
+    .to-teal-500 { --tw-to: #14b8a6; }
+    .to-green-500 { --tw-to: #22c55e; }
+
+    /* Borders & Radius */
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-slate-800\/60 { border-color: rgba(30, 41, 59, 0.6); }
+    .border-slate-800\/80 { border-color: rgba(30, 41, 59, 0.8); }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-amber-400\/30 { border-color: rgba(251, 191, 36, 0.3); }
+    .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.4); }
+    .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.3); }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+    .border-sky-200 { border-color: #bae6fd; }
+    .border-sky-400 { border-color: #38bdf8; }
+    .border-rose-400 { border-color: #fb7185; }
+    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.3); }
+    .border-white\/20 { border-color: rgba(255, 255, 255, 0.2); }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Effects & States */
+    .opacity-45 { opacity: 0.45; }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-75 { opacity: 0.75; }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.25); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.35); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+    .shadow-amber-500\/25 { box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.25); }
+    .shadow-emerald-500\/20 { box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2); }
+    .drop-shadow-lg { filter: drop-shadow(0 10px 8px rgba(0,0,0,0.35)); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .transition-all { transition: all 0.15s ease; }
+    .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .duration-150 { transition-duration: 150ms; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-not-allowed { cursor: not-allowed; }
+    .disabled\:opacity-35:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .hover\:bg-slate-700:hover { background-color: #334155; }
+    .hover\:bg-slate-800:hover { background-color: #1e293b; }
+    .hover\:bg-amber-400:hover { background-color: #fbbf24; }
+    .hover\:bg-rose-500:hover { background-color: #f43f5e; }
+    .hover\:bg-rose-500\/25:hover { background-color: rgba(244, 63, 94, 0.25); }
+    .hover\:from-amber-400:hover { --tw-from: #fbbf24; }
+    .hover\:to-orange-400:hover { --tw-to: #fb923c; }
+    .hover\:from-emerald-400:hover { --tw-from: #34d399; }
+    .hover\:to-teal-400:hover { --tw-to: #2dd4bf; }
+    .hover\:to-green-400:hover { --tw-to: #4ade80; }
+    .hover\:text-rose-400:hover { color: #fb7185; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:border-amber-400\/60:hover { border-color: rgba(251, 191, 36, 0.6); }
+
+    @media (min-width: 640px) {
+      .sm\:block { display: block; }
+      .sm\:inline { display: inline; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:gap-1\.5 { gap: 0.375rem; }
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:gap-3 { gap: 0.75rem; }
+      .sm\:gap-6 { gap: 1.5rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:w-36 { width: 9rem; }
+      .sm\:text-xs { font-size: 0.75rem; line-height: 1rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-6xl { font-size: 3.75rem; line-height: 1; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+    }
+    #gameCanvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .btn-press {
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-press:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .star-pop {
+      animation: starPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100">
+
+  <!-- ==================== MAIN MENU ==================== -->
+  <div id="screen-menu" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-4 overflow-y-auto bg-gradient-to-b from-sky-950 via-slate-900 to-slate-950">
+    <canvas id="menuBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-45"></canvas>
+    <div class="relative z-10 w-full max-w-xl flex flex-col items-center text-center space-y-6 my-auto">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wide uppercase">
+        <span>Physics Engineering Sim</span>
+        <span>•</span>
+        <span>50 Campaign Levels</span>
+      </div>
+
+      <div>
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white drop-shadow-lg">
+          BRIDGE <span class="text-amber-400">ARCHITECT</span>
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-300 max-w-md mx-auto">
+          Design trusses, tension cables, and steel spans. Test your engineering against gravity, weight, and structural stress.
+        </p>
+      </div>
+
+      <!-- Player Stats Bar -->
+      <div class="flex items-center justify-center gap-4 sm:gap-6 px-5 py-2.5 rounded-2xl glass text-sm">
+        <div class="flex items-center gap-1.5 font-bold text-amber-400">
+          <span class="text-lg">🪙</span>
+          <span id="menu-coins">0</span>
+          <span class="text-xs text-slate-400 font-medium">Coins</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 font-bold text-yellow-300">
+          <span class="text-lg">★</span>
+          <span id="menu-stars">0 / 150</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="flex items-center gap-1.5 font-bold text-emerald-400">
+          <span id="menu-progress">1 / 50</span>
+          <span class="text-xs text-slate-400 font-medium">Levels</span>
+        </div>
+      </div>
+
+      <!-- Main Menu Buttons -->
+      <div class="w-full max-w-sm space-y-3">
+        <button id="btn-play-campaign" class="btn-press w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-500/25 flex items-center justify-between">
+          <span>Campaign Mode</span>
+          <span class="text-xs font-bold bg-slate-950/20 px-2.5 py-1 rounded-lg">50 Levels →</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-play-sandbox" class="btn-press py-3.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm flex flex-col items-center gap-1">
+            <span class="text-xl">🛠️</span>
+            <span>Sandbox Mode</span>
+          </button>
+          <button id="btn-play-challenge" class="btn-press py-3.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm flex flex-col items-center gap-1">
+            <span class="text-xl">⚡</span>
+            <span>Challenges</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          <button id="btn-open-garage" class="btn-press py-2.5 px-3 rounded-xl glass hover:bg-slate-800 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+            <span>🚗</span> Garage
+          </button>
+          <button id="btn-menu-help" class="btn-press py-2.5 px-3 rounded-xl glass hover:bg-slate-800 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+            <span>📖</span> Guide
+          </button>
+          <button id="btn-menu-mute" class="btn-press py-2.5 px-3 rounded-xl glass hover:bg-slate-800 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+            <span id="menu-mute-icon">🔊</span> <span id="menu-mute-label">Sound</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-reset-save" class="text-xs text-slate-500 hover:text-rose-400 transition-colors pt-2">
+        Reset Saved Progress
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== LEVEL SELECT ==================== -->
+  <div id="screen-levels" class="hidden fixed inset-0 z-30 flex flex-col bg-slate-950">
+    <header class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/90">
+      <button id="btn-levels-back" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">← Menu</button>
+      <div class="text-center">
+        <h2 class="text-base sm:text-lg font-extrabold">Campaign Levels</h2>
+        <p class="text-[11px] text-slate-400">Select a world &amp; level</p>
+      </div>
+      <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-sm font-bold">
+        <span>🪙</span><span id="levels-coins">0</span>
+      </div>
+    </header>
+
+    <!-- World Tabs -->
+    <div id="world-tabs" class="flex gap-2 px-4 py-3 overflow-x-auto border-b border-slate-800/80 bg-slate-900/50 scrollbar-thin shrink-0"></div>
+
+    <!-- Level Grid -->
+    <div id="levels-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 content-start scrollbar-thin max-w-5xl w-full mx-auto"></div>
+  </div>
+
+  <!-- ==================== CHALLENGE SELECT ==================== -->
+  <div id="screen-challenges" class="hidden fixed inset-0 z-30 flex flex-col bg-slate-950">
+    <header class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/90">
+      <button id="btn-challenges-back" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">← Menu</button>
+      <h2 class="text-base sm:text-lg font-extrabold">Engineering Challenges</h2>
+      <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-sm font-bold">
+        <span>🪙</span><span id="challenges-coins">0</span>
+      </div>
+    </header>
+    <div id="challenges-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 content-start max-w-5xl w-full mx-auto scrollbar-thin"></div>
+  </div>
+
+  <!-- ==================== SANDBOX SETUP ==================== -->
+  <div id="screen-sandbox" class="hidden fixed inset-0 z-30 flex flex-col bg-slate-950">
+    <header class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/90">
+      <button id="btn-sandbox-back" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">← Menu</button>
+      <h2 class="text-base sm:text-lg font-extrabold">Sandbox Workshop</h2>
+      <div class="w-16"></div>
+    </header>
+    <div class="flex-1 overflow-y-auto p-4 flex items-center justify-center">
+      <div class="w-full max-w-lg glass rounded-3xl p-5 sm:p-6 space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Terrain Preset</label>
+          <div id="sandbox-presets" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Test Vehicle</label>
+          <div id="sandbox-vehicles" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Budget Mode</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-sbudget="unlimited" class="sandbox-budget-btn btn-press py-2.5 px-3 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-200 font-bold text-sm">∞ Unlimited</button>
+            <button data-sbudget="5000" class="sandbox-budget-btn btn-press py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 font-bold text-sm">$5,000 Cap</button>
+          </div>
+        </div>
+        <button id="btn-start-sandbox" class="btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-lg">
+          Launch Sandbox →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GARAGE / SHOP ==================== -->
+  <div id="screen-garage" class="hidden fixed inset-0 z-30 flex flex-col bg-slate-950">
+    <header class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/90">
+      <button id="btn-garage-back" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">← Menu</button>
+      <h2 class="text-base sm:text-lg font-extrabold">Vehicle Paint &amp; Skins</h2>
+      <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-sm font-bold">
+        <span>🪙</span><span id="garage-coins">0</span>
+      </div>
+    </header>
+    <div id="garage-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 content-start max-w-4xl w-full mx-auto"></div>
+  </div>
+
+  <!-- ==================== GAMEPLAY SCREEN ==================== -->
+  <div id="screen-game" class="hidden fixed inset-0 z-20 flex flex-col bg-slate-950">
+    <!-- Top HUD -->
+    <header class="flex items-center justify-between gap-2 px-2.5 sm:px-4 py-2 bg-slate-900/95 border-b border-slate-800 shrink-0 z-10">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-pause" class="btn-press w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-base shrink-0" title="Pause">⏸</button>
+        <div class="min-w-0">
+          <div id="hud-level-title" class="text-xs sm:text-sm font-extrabold text-white truncate">Level 1: Gentle Creek</div>
+          <div id="hud-level-sub" class="text-[10px] sm:text-xs text-slate-400 truncate">Car • Max 100% Budget</div>
+        </div>
+      </div>
+
+      <!-- Budget Meter -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex flex-col items-end">
+          <div class="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold">
+            <span class="text-slate-400 font-medium hidden sm:inline">Budget:</span>
+            <span id="hud-cost" class="text-emerald-400">$0</span>
+            <span class="text-slate-500">/</span>
+            <span id="hud-budget" class="text-slate-200">$1,500</span>
+          </div>
+          <div class="w-24 sm:w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+            <div id="hud-budget-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Primary Action Button: Test / Stop -->
+        <button id="btn-test-bridge" class="btn-press px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 shrink-0">
+          <span id="test-btn-icon">▶</span>
+          <span id="test-btn-text">Test Bridge</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Canvas Viewport -->
+    <div id="canvas-wrap" class="relative flex-1 overflow-hidden bg-slate-900">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Floating Stress & Speed Controls during Simulation -->
+      <div id="sim-controls" class="hidden absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-2xl glass shadow-xl">
+        <span class="text-[11px] font-bold text-slate-300">Peak Stress: <span id="hud-stress" class="text-emerald-400">0%</span></span>
+        <div class="h-3 w-px bg-slate-700"></div>
+        <button id="btn-sim-speed" class="btn-press px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300">1x</button>
+        <button id="btn-stress-toggle" class="btn-press px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200">Stress: ON</button>
+      </div>
+
+      <!-- Helpful Hint Pill -->
+      <div id="hud-hint" class="pointer-events-none absolute top-3 left-3 max-w-xs px-3 py-1.5 rounded-xl glass text-[11px] text-slate-300 hidden sm:block">
+        Drag from any anchor or joint to build. Connect left &amp; right banks with Road!
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="absolute top-3 right-3 flex items-center gap-1 p-1 rounded-xl glass shadow-lg">
+        <button id="btn-zoom-out" class="btn-press w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sm font-extrabold" title="Zoom Out">−</button>
+        <button id="btn-zoom-fit" class="btn-press px-2 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-bold text-amber-300" title="Fit Bridge">Fit</button>
+        <button id="btn-zoom-in" class="btn-press w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sm font-extrabold" title="Zoom In">+</button>
+      </div>
+    </div>
+
+    <!-- Bottom Material & Tool Bar -->
+    <footer class="bg-slate-900/95 border-t border-slate-800 px-2 sm:px-4 py-2 shrink-0 z-10">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 sm:gap-3">
+        <!-- Materials -->
+        <div id="material-bar" class="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-thin py-0.5">
+          <button data-tool="road" class="tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl border text-xs font-bold shrink-0">
+            <span class="w-3 h-3 rounded-sm bg-slate-400 border border-slate-200"></span>
+            <span>Road</span>
+            <span class="text-[10px] opacity-75">$25/m</span>
+          </button>
+          <button data-tool="wood" class="tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl border text-xs font-bold shrink-0">
+            <span class="w-3 h-3 rounded-sm bg-amber-600 border border-amber-300"></span>
+            <span>Wood</span>
+            <span class="text-[10px] opacity-75">$15/m</span>
+          </button>
+          <button data-tool="steel" class="tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl border text-xs font-bold shrink-0">
+            <span class="w-3 h-3 rounded-sm bg-sky-500 border border-sky-200"></span>
+            <span>Steel</span>
+            <span class="text-[10px] opacity-75">$45/m</span>
+          </button>
+          <button data-tool="cable" class="tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl border text-xs font-bold shrink-0">
+            <span class="w-3 h-0.5 bg-yellow-300"></span>
+            <span>Cable</span>
+            <span class="text-[10px] opacity-75">$20/m</span>
+          </button>
+          <button data-tool="move" class="tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold shrink-0">
+            <span>✋</span>
+            <span class="hidden sm:inline">Move</span>
+          </button>
+          <button data-tool="erase" class="tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold shrink-0">
+            <span>🗑️</span>
+            <span class="hidden sm:inline">Erase</span>
+          </button>
+        </div>
+
+        <!-- Edit Actions -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button id="btn-undo" class="btn-press w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 flex items-center justify-center text-sm" title="Undo">↩</button>
+          <button id="btn-redo" class="btn-press w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 flex items-center justify-center text-sm" title="Redo">↪</button>
+          <button id="btn-clear" class="btn-press px-2.5 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold" title="Clear Bridge">Clear</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-xs glass rounded-3xl p-6 text-center space-y-3 shadow-2xl">
+      <h3 class="text-xl font-extrabold">Game Paused</h3>
+      <p id="pause-level-name" class="text-xs text-slate-400"></p>
+      <div class="space-y-2 pt-2">
+        <button id="btn-resume" class="btn-press w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">Resume</button>
+        <button id="btn-pause-restart" class="btn-press w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Clear &amp; Restart</button>
+        <button id="btn-pause-mute" class="btn-press w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Toggle Sound</button>
+        <button id="btn-pause-levels" class="btn-press w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Level Select</button>
+        <button id="btn-pause-menu" class="btn-press w-full py-2.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 font-bold text-sm">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm glass rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-emerald-500/30">
+      <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Bridge Certified!</div>
+      <h3 class="text-2xl font-black text-white">Crossing Complete</h3>
+
+      <div id="victory-stars" class="flex items-center justify-center gap-3 text-4xl py-1">
+        <span class="text-slate-700">★</span>
+        <span class="text-slate-700">★</span>
+        <span class="text-slate-700">★</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center bg-slate-900/70 rounded-2xl p-3 border border-slate-800">
+        <div>
+          <div class="text-[10px] text-slate-400 uppercase">Cost Used</div>
+          <div id="vic-cost" class="text-sm font-extrabold text-white">0%</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400 uppercase">Peak Stress</div>
+          <div id="vic-stress" class="text-sm font-extrabold text-amber-300">0%</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400 uppercase">Reward</div>
+          <div id="vic-coins" class="text-sm font-extrabold text-amber-400">+0 🪙</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="btn-vic-replay" class="btn-press flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Edit / Replay</button>
+        <button id="btn-vic-next" class="btn-press flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-extrabold text-sm">Next Level →</button>
+      </div>
+      <button id="btn-vic-levels" class="text-xs text-slate-400 hover:text-white">Back to Level Select</button>
+    </div>
+  </div>
+
+  <!-- Failure Modal -->
+  <div id="modal-failure" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm glass rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-rose-500/30">
+      <div class="text-3xl">💥</div>
+      <h3 class="text-2xl font-black text-rose-400">Bridge Failed!</h3>
+      <p id="fail-reason" class="text-sm text-slate-300">Your bridge collapsed under the vehicle's weight.</p>
+      <div class="flex gap-2 pt-2">
+        <button id="btn-fail-edit" class="btn-press flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">Edit Bridge</button>
+        <button id="btn-fail-clear" class="btn-press py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Clear</button>
+      </div>
+      <button id="btn-fail-levels" class="text-xs text-slate-400 hover:text-white">Level Select</button>
+    </div>
+  </div>
+
+  <!-- Help / Guide Modal -->
+  <div id="modal-help" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md glass rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Engineering Guide</h3>
+        <button id="btn-help-close" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+        <li><strong class="text-white">1. Road Deck:</strong> Vehicles only drive on Road segments. Connect the left bank to the right bank!</li>
+        <li><strong class="text-amber-300">2. Triangles = Strength:</strong> Build triangular trusses with Wood or Steel above or below your road to prevent bending.</li>
+        <li><strong class="text-yellow-300">3. Support Cables:</strong> Cables only resist pulling (tension), never pushing. Anchor them from high points!</li>
+        <li><strong class="text-emerald-300">4. Stress &amp; Stars:</strong> Green = safe, Yellow = strained, Red = about to snap! Spend ≤70% of budget for 3 stars.</li>
+      </ul>
+      <button id="btn-help-ok" class="btn-press w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm">Got It</button>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-xs glass rounded-3xl p-6 text-center space-y-4">
+      <h3 class="text-lg font-extrabold text-rose-400">Reset All Progress?</h3>
+      <p class="text-xs text-slate-300">This will erase all unlocked levels, stars, coins, and skins.</p>
+      <div class="flex gap-2">
+        <button id="btn-reset-cancel" class="btn-press flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-sm">Cancel</button>
+        <button id="btn-reset-confirm" class="btn-press flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-sm">Reset</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONSTANTS & MATERIAL SPECS
+  // =========================================================================
+  const WORLD_W = 1000;
+  const WORLD_H = 580;
+  const GRID_SIZE = 40;
+  const SNAP_RADIUS = 34;
+  const PX_PER_METER = 40;
+
+  const MATERIALS = {
+    road:  { name: 'Road',  costPerM: 25, maxLen: 140, stiffness: 0.96, maxTension: 145, maxComp: 145, massPerPx: 0.014, color: '#64748b', borderColor: '#cbd5e1', width: 15, tensionOnly: false },
+    wood:  { name: 'Wood',  costPerM: 15, maxLen: 150, stiffness: 0.88, maxTension: 110, maxComp: 95,  massPerPx: 0.011, color: '#e59a3c', borderColor: '#92400e', width: 13, tensionOnly: false },
+    steel: { name: 'Steel', costPerM: 45, maxLen: 185, stiffness: 0.99, maxTension: 320, maxComp: 320, massPerPx: 0.026, color: '#38bdf8', borderColor: '#0369a1', width: 13, tensionOnly: false },
+    cable: { name: 'Cable', costPerM: 20, maxLen: 300, stiffness: 0.94, maxTension: 290, maxComp: 0,   massPerPx: 0.004, color: '#fde047', borderColor: '#ca8a04', width: 5, tensionOnly: true }
+  };
+
+  const VEHICLES = {
+    car:     { name: 'Compact Car',  mass: 2.6, speed: 2.35, wheelBase: 46, wheelR: 11, bodyH: 18, color: '#ef4444' },
+    pickup:  { name: 'Pickup Truck', mass: 3.8, speed: 2.15, wheelBase: 56, wheelR: 13, bodyH: 22, color: '#f97316' },
+    van:     { name: 'Delivery Van', mass: 5.0, speed: 1.95, wheelBase: 64, wheelR: 14, bodyH: 26, color: '#3b82f6' },
+    cargo:   { name: 'Cargo Truck',  mass: 6.8, speed: 1.75, wheelBase: 76, wheelR: 15, bodyH: 30, color: '#10b981' },
+    monster: { name: 'Heavy Hauler', mass: 8.6, speed: 1.60, wheelBase: 82, wheelR: 17, bodyH: 34, color: '#a855f7' }
+  };
+
+  const SKINS = [
+    { id: 'default', name: 'Factory Paint', desc: 'Standard vehicle colors', price: 0, color: null },
+    { id: 'crimson', name: 'Racing Crimson', desc: 'Bold cherry red finish', price: 120, color: '#dc2626' },
+    { id: 'cobalt',  name: 'Cobalt GT', desc: 'Electric deep blue coat', price: 200, color: '#2563eb' },
+    { id: 'emerald', name: 'Emerald Viper', desc: 'Metallic forest green', price: 280, color: '#059669' },
+    { id: 'gold',    name: 'Golden Architect', desc: '24K Championship gold', price: 500, color: '#eab308' },
+    { id: 'neon',    name: 'Cyber Violet', desc: 'Futuristic neon purple', price: 650, color: '#c026d3' }
+  ];
+
+  const WORLDS = [
+    { name: 'Meadow Creek',      skyTop: '#0ea5e9', skyBot: '#bae6fd', hill1: '#15803d', hill2: '#166534', ground: '#3f6212', cliff: '#57534e', water: '#0284c7' },
+    { name: 'Redwood Gorge',     skyTop: '#0369a1', skyBot: '#fed7aa', hill1: '#7c2d12', hill2: '#431407', ground: '#78350f', cliff: '#44403c', water: '#0369a1' },
+    { name: 'Alpine Pass',       skyTop: '#1e3a8a', skyBot: '#e0f2fe', hill1: '#475569', hill2: '#334155', ground: '#e2e8f0', cliff: '#64748b', water: '#0ea5e9' },
+    { name: 'Industrial Harbor', skyTop: '#312e81', skyBot: '#fda4af', hill1: '#334155', hill2: '#1e293b', ground: '#475569', cliff: '#334155', water: '#0f766e' },
+    { name: 'Volcanic Rift',     skyTop: '#450a0a', skyBot: '#ea580c', hill1: '#292524', hill2: '#1c1917', ground: '#44403c', cliff: '#292524', water: '#dc2626' }
+  ];
+
+  // =========================================================================
+  // 2. SOUND ENGINE (Web Audio API)
+  // =========================================================================
+  const SoundFX = (() => {
+    let ctx = null;
+    function ensure() {
+      if (state.save.muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = 'sine', vol = 0.12, slide = null) {
+      const c = ensure();
+      if (!c) return;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, c.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, c.currentTime + dur);
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    }
+    return {
+      place(mat) {
+        if (mat === 'steel') tone(520, 0.08, 'triangle', 0.12, 340);
+        else if (mat === 'cable') tone(740, 0.07, 'sine', 0.09, 880);
+        else tone(260, 0.07, 'triangle', 0.12, 180);
+      },
+      erase() { tone(220, 0.08, 'sine', 0.09, 120); },
+      snap() { tone(180, 0.14, 'sawtooth', 0.14, 55); },
+      splash() { tone(140, 0.28, 'sawtooth', 0.13, 45); },
+      click() { tone(440, 0.04, 'sine', 0.06); },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => tone(f, 0.22, 'triangle', 0.12), i * 85);
+        });
+      },
+      fail() {
+        [300, 230, 160].forEach((f, i) => {
+          setTimeout(() => tone(f, 0.2, 'sawtooth', 0.09), i * 110);
+        });
+      }
+    };
+  })();
+
+  // =========================================================================
+  // 3. 50 CAMPAIGN LEVELS + 6 CHALLENGES GENERATOR
+  // =========================================================================
+  const LEVEL_NAMES = [
+    'Gentle Creek','First Truss','Timber Span','Steel Reinforce','Cable Debut',
+    'Twin Arches','Brook Crossing','Sturdy Deck','Suspension Intro','Meadow Finale',
+    'Redwood Ravine','Deep Notch','Pillar Hop','Pickup Run','Canyon Leap',
+    'High Wire','Steep Drop','Overpass','Timber Tower','Gorge Finale',
+    'Snowy Gap','Frosty Ramp','Alpine Ridge','Van Haul','Twin Towers',
+    'Ice Shelf','Glacier Span','Cliffside','Summit Arch','Alpine Finale',
+    'Dockyard','Harbor Mouth','Cargo Run','Draw Span','Crane Anchor',
+    'Steel Pier','Tidal Lock','Freight Way','Deep Channel','Harbor Finale',
+    'Basalt Rift','Magma Creek','Obsidian Gap','Heavy Hauler','Ash Canyon',
+    'Fire Span','Titan Crossing','Crater Edge','Lava Abyss','Grand Architect'
+  ];
+
+  function buildCampaignLevels() {
+    const levels = [];
+    for (let i = 0; i < 50; i++) {
+      const worldIdx = Math.floor(i / 10);
+      const localIdx = i % 10;
+      const lvlNum = i + 1;
+
+      // Strictly progressive gap width: 160px (4 cells) -> 680px (17 cells)
+      const gapCells = Math.min(17, 4 + Math.floor((i * 13) / 49));
+      const gapW = gapCells * GRID_SIZE;
+      const leftX = Math.round(((WORLD_W - gapW) / 2) / GRID_SIZE) * GRID_SIZE;
+      const rightX = leftX + gapW;
+
+      // Progressive elevation changes starting in World 2+
+      const leftY = 360 - (lvlNum >= 14 && localIdx % 3 === 1 ? 40 : 0);
+      const rightY = (lvlNum >= 16 && localIdx % 4 === 2) ? leftY - 40 : (lvlNum >= 28 && localIdx % 5 === 4 ? leftY + 40 : leftY);
+
+      // Extra anchor points (pillars in gorge or overhead cable towers)
+      const extraAnchors = [];
+      if (gapCells >= 10 && i % 2 === 0 && lvlNum < 44) {
+        const midX = Math.round(((leftX + rightX) / 2) / GRID_SIZE) * GRID_SIZE;
+        extraAnchors.push({ x: midX, y: Math.max(leftY, rightY) + 120, type: 'pillar' });
+      }
+      if (lvlNum === 5 || lvlNum === 9 || (lvlNum >= 12 && localIdx % 3 === 2)) {
+        if (gapCells >= 11) {
+          extraAnchors.push({ x: leftX + 80, y: leftY - 160, type: 'sky' });
+          extraAnchors.push({ x: rightX - 80, y: rightY - 160, type: 'sky' });
+        } else {
+          const midX = Math.round(((leftX + rightX) / 2) / GRID_SIZE) * GRID_SIZE;
+          extraAnchors.push({ x: midX, y: Math.min(leftY, rightY) - 160, type: 'sky' });
+        }
+      }
+
+      const anchors = [
+        { x: leftX, y: leftY, isRoadStart: true },
+        { x: leftX, y: leftY + 80 },
+        { x: rightX, y: rightY, isRoadEnd: true },
+        { x: rightX, y: rightY + 80 },
+        ...extraAnchors
+      ];
+
+      // Strictly increasing vehicle weight & challenge
+      let vehicle = 'car';
+      if (lvlNum >= 11) vehicle = 'pickup';
+      if (lvlNum >= 21) vehicle = 'van';
+      if (lvlNum >= 31) vehicle = 'cargo';
+      if (lvlNum >= 41) vehicle = 'monster';
+
+      // Allowed materials
+      let allowed = ['road', 'wood', 'steel', 'cable'];
+      if (lvlNum <= 3) allowed = ['road', 'wood'];
+      else if (lvlNum === 4) allowed = ['road', 'wood', 'steel'];
+
+      // Budget tightens gradually from generous (2.8x) to precision (1.85x)
+      const baseRoadCost = (gapW / PX_PER_METER) * MATERIALS.road.costPerM;
+      const trussFactor = Math.max(1.85, 2.8 - i * 0.019) + (vehicle === 'cargo' ? 0.35 : vehicle === 'monster' ? 0.55 : 0);
+      const budget = Math.ceil((baseRoadCost * trussFactor) / 50) * 50 + Math.max(80, 220 - i * 3);
+
+      levels.push({
+        id: lvlNum,
+        mode: 'campaign',
+        worldIdx,
+        name: LEVEL_NAMES[i],
+        leftX, rightX, leftY, rightY,
+        waterY: 500,
+        anchors,
+        vehicle,
+        allowed,
+        budget,
+        convoy: lvlNum >= 45 ? 2 : 1
+      });
+    }
+    return levels;
+  }
+
+  const CAMPAIGN_LEVELS = buildCampaignLevels();
+
+  const CHALLENGES = [
+    {
+      id: 'c1', name: 'Timber Only', desc: 'Cross a 360px gorge using only Road & Wood.',
+      worldIdx: 1, leftX: 320, rightX: 680, leftY: 360, rightY: 360, waterY: 500,
+      anchors: [{ x: 320, y: 360 }, { x: 320, y: 440 }, { x: 680, y: 360 }, { x: 680, y: 440 }],
+      vehicle: 'pickup', allowed: ['road', 'wood'], budget: 1800, convoy: 1, reward: 150
+    },
+    {
+      id: 'c2', name: 'Sky Cables', desc: 'Suspend a 440px road from twin sky anchors.',
+      worldIdx: 2, leftX: 280, rightX: 720, leftY: 360, rightY: 360, waterY: 500,
+      anchors: [
+        { x: 280, y: 360 }, { x: 280, y: 440 }, { x: 720, y: 360 }, { x: 720, y: 440 },
+        { x: 360, y: 200, type: 'sky' }, { x: 640, y: 200, type: 'sky' }
+      ],
+      vehicle: 'van', allowed: ['road', 'cable', 'wood'], budget: 1600, convoy: 1, reward: 200
+    },
+    {
+      id: 'c3', name: 'Micro Budget', desc: 'Tight $1,100 cap across a 320px canyon.',
+      worldIdx: 0, leftX: 340, rightX: 660, leftY: 360, rightY: 360, waterY: 500,
+      anchors: [{ x: 340, y: 360 }, { x: 340, y: 440 }, { x: 660, y: 360 }, { x: 660, y: 440 }],
+      vehicle: 'car', allowed: ['road', 'wood', 'steel', 'cable'], budget: 1100, convoy: 1, reward: 220
+    },
+    {
+      id: 'c4', name: 'Ramp Jump', desc: 'Right bank sits 80px higher than left!',
+      worldIdx: 2, leftX: 320, rightX: 680, leftY: 400, rightY: 320, waterY: 510,
+      anchors: [{ x: 320, y: 400 }, { x: 320, y: 480 }, { x: 680, y: 320 }, { x: 680, y: 400 }],
+      vehicle: 'pickup', allowed: ['road', 'wood', 'steel', 'cable'], budget: 2400, convoy: 1, reward: 250
+    },
+    {
+      id: 'c5', name: 'Heavy Convoy', desc: 'Support two Cargo Trucks crossing together!',
+      worldIdx: 3, leftX: 280, rightX: 720, leftY: 360, rightY: 360, waterY: 500,
+      anchors: [
+        { x: 280, y: 360 }, { x: 280, y: 440 }, { x: 720, y: 360 }, { x: 720, y: 440 },
+        { x: 500, y: 480, type: 'pillar' }
+      ],
+      vehicle: 'cargo', allowed: ['road', 'wood', 'steel', 'cable'], budget: 3200, convoy: 2, reward: 300
+    },
+    {
+      id: 'c6', name: 'Titan Abyss', desc: 'A 560px volcanic chasm with Heavy Hauler.',
+      worldIdx: 4, leftX: 220, rightX: 780, leftY: 360, rightY: 360, waterY: 510,
+      anchors: [
+        { x: 220, y: 360 }, { x: 220, y: 440 }, { x: 780, y: 360 }, { x: 780, y: 440 },
+        { x: 500, y: 480, type: 'pillar' }, { x: 360, y: 200, type: 'sky' }, { x: 640, y: 200, type: 'sky' }
+      ],
+      vehicle: 'monster', allowed: ['road', 'wood', 'steel', 'cable'], budget: 4800, convoy: 1, reward: 400
+    }
+  ];
+
+  const SANDBOX_PRESETS = [
+    { id: 'flat',   name: 'Classic Canyon', worldIdx: 0, leftX: 300, rightX: 700, leftY: 360, rightY: 360, anchors: [{x:300,y:360},{x:300,y:440},{x:700,y:360},{x:700,y:440}] },
+    { id: 'wide',   name: 'Wide Harbor',    worldIdx: 3, leftX: 200, rightX: 800, leftY: 360, rightY: 360, anchors: [{x:200,y:360},{x:200,y:440},{x:800,y:360},{x:800,y:440},{x:500,y:480,type:'pillar'}] },
+    { id: 'sky',    name: 'Suspension Bay', worldIdx: 1, leftX: 240, rightX: 760, leftY: 360, rightY: 360, anchors: [{x:240,y:360},{x:240,y:440},{x:760,y:360},{x:760,y:440},{x:360,y:200,type:'sky'},{x:640,y:200,type:'sky'}] },
+    { id: 'ramp',   name: 'Alpine Slope',   worldIdx: 2, leftX: 280, rightX: 720, leftY: 400, rightY: 320, anchors: [{x:280,y:400},{x:280,y:480},{x:720,y:320},{x:720,y:400}] }
+  ];
+
+  // =========================================================================
+  // 4. PERSISTENCE (LocalStorage wrapped in try/catch)
+  // =========================================================================
+  const SAVE_KEY = 'bridge_architect_save_v1';
+  function defaultSave() {
+    return {
+      unlockedLevel: 1,
+      selectedWorld: loadSave().selectedWorld || 0,
+      stars: {},          // levelId -> 1..3
+      bestCost: {},       // levelId -> %
+      challengesDone: {}, // challengeId -> true
+      levelBridges: {},   // levelKey -> { nodes, beams }
+      coins: 100,
+      unlockedSkins: ['default'],
+      selectedSkin: 'default',
+      muted: false
+    };
+  }
+  function levelSaveKey(lvl) {
+    if (!lvl) return null;
+    return `${lvl.mode}_${lvl.id}`;
+  }
+  function saveCurrentBridge() {
+    const key = levelSaveKey(state.currentLevel);
+    if (!key) return;
+    if (!state.save.levelBridges) state.save.levelBridges = {};
+    state.save.levelBridges[key] = {
+      nodes: state.nodes.map(n => ({ ...n })),
+      beams: state.beams.map(b => ({ ...b }))
+    };
+    writeSave();
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      return { ...defaultSave(), ...JSON.parse(raw) };
+    } catch {
+      return defaultSave();
+    }
+  }
+  function writeSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state.save));
+    } catch { /* ignore storage quota/sandbox errors */ }
+  }
+
+  // =========================================================================
+  // 5. GAME STATE
+  // =========================================================================
+  const state = {
+    save: loadSave(),
+    screen: 'menu',
+    selectedWorld: 0,
+    sandboxConfig: { preset: 'flat', vehicle: 'car', budget: Infinity },
+    currentLevel: null,
+    tool: 'road',
+    mode: 'build', // 'build' | 'sim' | 'paused'
+    simSpeed: 1,
+    showStress: true,
+    peakStress: 0,
+
+    // Bridge Blueprint (nodes & beams)
+    nodes: [],
+    beams: [],
+    undoStack: [],
+    redoStack: [],
+
+    // Sim runtime copies
+    simNodes: [],
+    simBeams: [],
+    vehicles: [],
+    particles: [],
+    shakeTime: 0,
+    simElapsed: 0,
+
+    // Pointer / Drag state
+    pointer: { down: false, x: 0, y: 0, startNode: null, moveNode: null, hoverNode: null, snapPos: null },
+
+    // Canvas transform
+    view: { scale: 1, offsetX: 0, offsetY: 0, userZoom: 1 }
+  };
+
+  // =========================================================================
+  // 6. DOM HELPERS & SCREEN NAVIGATION
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+
+  function showScreen(name) {
+    state.screen = name;
+    ['menu', 'levels', 'challenges', 'sandbox', 'garage', 'game'].forEach(s => {
+      $('screen-' + s).classList.toggle('hidden', s !== name);
+    });
+    if (name === 'menu') refreshMenuStats();
+    if (name === 'levels') renderLevelSelect();
+    if (name === 'challenges') renderChallenges();
+    if (name === 'sandbox') renderSandboxSetup();
+    if (name === 'garage') renderGarage();
+    if (name === 'game') resizeCanvas();
+  }
+
+  function refreshMenuStats() {
+    $('menu-coins').textContent = state.save.coins;
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    $('menu-stars').textContent = `${totalStars} / 150`;
+    $('menu-progress').textContent = `${state.save.unlockedLevel} / 50`;
+    $('menu-mute-icon').textContent = state.save.muted ? '🔇' : '🔊';
+    $('menu-mute-label').textContent = state.save.muted ? 'Muted' : 'Sound';
+  }
+
+  // =========================================================================
+  // 7. LEVEL SELECT, CHALLENGES, SANDBOX, GARAGE RENDERERS
+  // =========================================================================
+  function renderLevelSelect() {
+    $('levels-coins').textContent = state.save.coins;
+    const tabs = $('world-tabs');
+    tabs.innerHTML = '';
+    WORLDS.forEach((w, idx) => {
+      const btn = document.createElement('button');
+      const active = idx === state.selectedWorld;
+      btn.className = `btn-press px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 border transition-colors ${
+        active ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700'
+      }`;
+      btn.textContent = `${idx + 1}. ${w.name}`;
+      btn.addEventListener('click', () => { SoundFX.click(); state.selectedWorld = idx; state.save.selectedWorld = idx; writeSave(); renderLevelSelect(); });
+      tabs.appendChild(btn);
+    });
+
+    const grid = $('levels-grid');
+    grid.innerHTML = '';
+    const start = state.selectedWorld * 10;
+    for (let i = start; i < start + 10; i++) {
+      const lvl = CAMPAIGN_LEVELS[i];
+      const unlocked = lvl.id <= state.save.unlockedLevel;
+      const stars = state.save.stars[lvl.id] || 0;
+      const card = document.createElement('button');
+      card.disabled = !unlocked;
+      card.className = `btn-press p-3.5 rounded-2xl border text-left flex flex-col justify-between gap-2 transition-all ${
+        unlocked
+          ? 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 hover:border-amber-400/60 cursor-pointer'
+          : 'bg-slate-900/35 border-slate-800/60 opacity-50 cursor-not-allowed'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between w-full">
+          <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">#${lvl.id}</span>
+          <span class="text-xs">${unlocked ? '🚗' : '🔒'}</span>
+        </div>
+        <div class="font-bold text-sm text-white truncate w-full">${lvl.name}</div>
+        <div class="flex items-center justify-between w-full text-xs">
+          <div class="tracking-wider ${stars > 0 ? 'text-yellow-400' : 'text-slate-600'}">
+            ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}
+          </div>
+          <span class="text-[11px] text-slate-400">$${lvl.budget}</span>
+        </div>
+      `;
+      if (unlocked) {
+        card.addEventListener('click', () => { SoundFX.click(); startLevel(lvl); });
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  function renderChallenges() {
+    $('challenges-coins').textContent = state.save.coins;
+    const grid = $('challenges-grid');
+    grid.innerHTML = '';
+    CHALLENGES.forEach(ch => {
+      const done = !!state.save.challengesDone[ch.id];
+      const card = document.createElement('div');
+      card.className = 'glass rounded-2xl p-4 flex flex-col justify-between gap-3 border border-slate-700/80';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Challenge</span>
+            ${done ? '<span class="text-xs font-bold text-emerald-400">✓ Completed</span>' : `<span class="text-xs font-bold text-amber-300">+${ch.reward} 🪙</span>`}
+          </div>
+          <h3 class="text-lg font-extrabold text-white mt-1">${ch.name}</h3>
+          <p class="text-xs text-slate-300 mt-1">${ch.desc}</p>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <span class="text-xs text-slate-400">Budget: $${ch.budget}</span>
+          <button class="btn-press px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Play →</button>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        SoundFX.click();
+        startLevel({ ...ch, mode: 'challenge' });
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderSandboxSetup() {
+    const pBox = $('sandbox-presets');
+    pBox.innerHTML = '';
+    SANDBOX_PRESETS.forEach(p => {
+      const active = state.sandboxConfig.preset === p.id;
+      const btn = document.createElement('button');
+      btn.className = `btn-press py-2.5 px-3 rounded-xl border text-xs font-bold text-left ${
+        active ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 bg-slate-800 text-slate-300'
+      }`;
+      btn.textContent = p.name;
+      btn.addEventListener('click', () => { SoundFX.click(); state.sandboxConfig.preset = p.id; renderSandboxSetup(); });
+      pBox.appendChild(btn);
+    });
+
+    const vBox = $('sandbox-vehicles');
+    vBox.innerHTML = '';
+    Object.entries(VEHICLES).slice(0, 4).forEach(([k, v]) => {
+      const active = state.sandboxConfig.vehicle === k;
+      const btn = document.createElement('button');
+      btn.className = `btn-press py-2 px-2.5 rounded-xl border text-xs font-bold ${
+        active ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200' : 'border-slate-700 bg-slate-800 text-slate-300'
+      }`;
+      btn.textContent = v.name.split(' ')[0];
+      btn.addEventListener('click', () => { SoundFX.click(); state.sandboxConfig.vehicle = k; renderSandboxSetup(); });
+      vBox.appendChild(btn);
+    });
+
+    document.querySelectorAll('.sandbox-budget-btn').forEach(btn => {
+      const val = btn.dataset.sbudget === 'unlimited' ? Infinity : Number(btn.dataset.sbudget);
+      const active = state.sandboxConfig.budget === val;
+      btn.className = `sandbox-budget-btn btn-press py-2.5 px-3 rounded-xl border font-bold text-sm ${
+        active ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 bg-slate-800 text-slate-300'
+      }`;
+    });
+  }
+
+  function renderGarage() {
+    $('garage-coins').textContent = state.save.coins;
+    const grid = $('garage-grid');
+    grid.innerHTML = '';
+    SKINS.forEach(skin => {
+      const owned = state.save.unlockedSkins.includes(skin.id);
+      const equipped = state.save.selectedSkin === skin.id;
+      const card = document.createElement('div');
+      card.className = `glass rounded-2xl p-4 flex flex-col justify-between gap-3 border ${equipped ? 'border-amber-400' : 'border-slate-700/80'}`;
+      card.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl border border-white/20 shrink-0 flex items-center justify-center text-xl" style="background:${skin.color || '#ef4444'}">🚗</div>
+          <div>
+            <div class="font-extrabold text-sm text-white">${skin.name}</div>
+            <div class="text-xs text-slate-400">${skin.desc}</div>
+          </div>
+        </div>
+        <button class="btn-press w-full py-2 rounded-xl font-extrabold text-xs ${
+          equipped ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' :
+          owned ? 'bg-slate-800 hover:bg-slate-700 text-white' :
+          state.save.coins >= skin.price ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800/50 text-slate-500 cursor-not-allowed'
+        }">
+          ${equipped ? 'Equipped ✓' : owned ? 'Equip Skin' : `Unlock • ${skin.price} 🪙`}
+        </button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        if (equipped) return;
+        if (owned) {
+          SoundFX.click();
+          state.save.selectedSkin = skin.id;
+          writeSave();
+          renderGarage();
+        } else if (state.save.coins >= skin.price) {
+          SoundFX.victory();
+          state.save.coins -= skin.price;
+          state.save.unlockedSkins.push(skin.id);
+          state.save.selectedSkin = skin.id;
+          writeSave();
+          renderGarage();
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // =========================================================================
+  // 8. LEVEL LOADING & BLUEPRINT MANAGEMENT
+  // =========================================================================
+  function startLevel(lvl) {
+    state.currentLevel = lvl;
+    state.mode = 'build';
+    state.simSpeed = 1;
+    state.particles = [];
+    state.vehicles = [];
+    state.undoStack = [];
+    state.redoStack = [];
+    state.peakStress = 0;
+
+    // Restore locally saved bridge for this level if present, else initialize anchors
+    const savedKey = levelSaveKey(lvl);
+    const savedBridge = state.save.levelBridges && state.save.levelBridges[savedKey];
+    if (savedBridge && Array.isArray(savedBridge.nodes) && savedBridge.nodes.length >= lvl.anchors.length) {
+      state.nodes = savedBridge.nodes.map(n => ({ ...n }));
+      state.beams = savedBridge.beams.map(b => ({ ...b }));
+    } else {
+      state.nodes = lvl.anchors.map((a, idx) => ({
+        id: idx,
+        x: a.x,
+        y: a.y,
+        pinned: true,
+        anchorType: a.type || 'ground'
+      }));
+      state.beams = [];
+    }
+
+    state.view.userZoom = 1;
+    // Ensure selected tool is allowed
+    const allowed = lvl.allowed || ['road', 'wood', 'steel', 'cable'];
+    if (!allowed.includes(state.tool) && state.tool !== 'erase' && state.tool !== 'move') {
+      state.tool = allowed[0];
+    }
+
+    // Update HUD
+    const prefix = lvl.mode === 'campaign' ? `Level ${lvl.id}: ` : lvl.mode === 'challenge' ? 'Challenge: ' : 'Sandbox: ';
+    $('hud-level-title').textContent = prefix + lvl.name;
+    const vName = VEHICLES[lvl.vehicle].name;
+    $('hud-level-sub').textContent = `${vName}${lvl.convoy > 1 ? ' ×2' : ''} • ${lvl.budget === Infinity ? 'Unlimited Budget' : 'Budget $' + lvl.budget}`;
+    $('hud-hint').classList.toggle('hidden', lvl.id > 3 && lvl.mode === 'campaign');
+
+    updateMaterialButtons();
+    updateBuildHUD();
+    hideAllModals();
+    showScreen('game');
+  }
+
+  function hideAllModals() {
+    ['modal-pause', 'modal-victory', 'modal-failure', 'modal-help', 'modal-confirm-reset'].forEach(id => $(id).classList.add('hidden'));
+  }
+
+  function beamLength(a, b) {
+    return Math.hypot(b.x - a.x, b.y - a.y);
+  }
+
+  function beamCost(matKey, lenPx) {
+    const m = MATERIALS[matKey];
+    return Math.max(5, Math.round((lenPx / PX_PER_METER) * m.costPerM));
+  }
+
+  function totalBridgeCost() {
+    return state.beams.reduce((sum, b) => sum + b.cost, 0);
+  }
+
+  function saveUndoSnapshot() {
+    state.undoStack.push(JSON.stringify({ nodes: state.nodes, beams: state.beams }));
+    if (state.undoStack.length > 40) state.undoStack.shift();
+    state.redoStack = [];
+  }
+
+  function undo() {
+    if (state.mode !== 'build' || state.undoStack.length === 0) return;
+    state.redoStack.push(JSON.stringify({ nodes: state.nodes, beams: state.beams }));
+    const snap = JSON.parse(state.undoStack.pop());
+    state.nodes = snap.nodes;
+    state.beams = snap.beams;
+    SoundFX.erase();
+    saveCurrentBridge();
+    updateBuildHUD();
+  }
+
+  function redo() {
+    if (state.mode !== 'build' || state.redoStack.length === 0) return;
+    state.undoStack.push(JSON.stringify({ nodes: state.nodes, beams: state.beams }));
+    const snap = JSON.parse(state.redoStack.pop());
+    state.nodes = snap.nodes;
+    state.beams = snap.beams;
+    SoundFX.click();
+    saveCurrentBridge();
+    updateBuildHUD();
+  }
+
+  function clearBridge() {
+    if (state.mode !== 'build') stopSimulation();
+    if (state.beams.length === 0) return;
+    saveUndoSnapshot();
+    state.nodes = state.nodes.filter(n => n.pinned);
+    state.beams = [];
+    SoundFX.erase();
+    saveCurrentBridge();
+    updateBuildHUD();
+  }
+
+  function updateMaterialButtons() {
+    const allowed = state.currentLevel?.allowed || ['road', 'wood', 'steel', 'cable'];
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      const t = btn.dataset.tool;
+      const isAllowed = t === 'erase' || t === 'move' || allowed.includes(t);
+      btn.classList.toggle('hidden', !isAllowed);
+      const active = state.tool === t;
+      btn.className = `tool-btn btn-press flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl border text-xs font-bold shrink-0 ${!isAllowed ? 'hidden' : ''} ${
+        active
+          ? (t === 'erase' ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+            : t === 'move' ? 'bg-sky-500/25 border-sky-400 text-sky-200'
+            : 'bg-amber-500 text-slate-950 border-amber-300 shadow-md')
+          : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700'
+      }`;
+    });
+  }
+
+  function updateBuildHUD() {
+    const lvl = state.currentLevel;
+    if (!lvl) return;
+    const cost = totalBridgeCost();
+    const budget = lvl.budget;
+    $('hud-cost').textContent = `$${cost}`;
+    $('hud-budget').textContent = budget === Infinity ? '∞' : `$${budget}`;
+
+    const pct = budget === Infinity ? 0 : Math.min(100, Math.round((cost / budget) * 100));
+    const bar = $('hud-budget-bar');
+    bar.style.width = `${pct}%`;
+    bar.className = `h-full transition-all duration-150 ${pct > 90 ? 'bg-rose-500' : pct > 70 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+    $('hud-cost').className = pct > 95 ? 'text-rose-400' : 'text-emerald-400';
+
+    $('btn-undo').disabled = state.mode !== 'build' || state.undoStack.length === 0;
+    $('btn-redo').disabled = state.mode !== 'build' || state.redoStack.length === 0;
+
+    // Test / Stop button
+    const testBtn = $('btn-test-bridge');
+    if (state.mode === 'build') {
+      $('test-btn-icon').textContent = '▶';
+      $('test-btn-text').textContent = 'Test Bridge';
+      testBtn.className = 'btn-press px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 shrink-0';
+    } else {
+      $('test-btn-icon').textContent = '■';
+      $('test-btn-text').textContent = 'Edit Bridge';
+      testBtn.className = 'btn-press px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-1.5 shrink-0';
+    }
+    $('sim-controls').classList.toggle('hidden', state.mode === 'build');
+  }
+
+  // =========================================================================
+  // 9. PHYSICS & VEHICLE SIMULATION ENGINE
+  // =========================================================================
+  function startSimulation() {
+    if (state.mode !== 'build') return;
+    const lvl = state.currentLevel;
+
+    // Clone nodes for Verlet simulation
+    const idMap = new Map();
+    state.simNodes = state.nodes.map((n, i) => {
+      idMap.set(n.id, i);
+      return {
+        id: n.id,
+        x: n.x, y: n.y,
+        oldX: n.x, oldY: n.y,
+        pinned: n.pinned,
+        mass: 0.25
+      };
+    });
+
+    state.simBeams = state.beams.map(b => {
+      const iA = idMap.get(b.a);
+      const iB = idMap.get(b.b);
+      const nA = state.simNodes[iA];
+      const nB = state.simNodes[iB];
+      const len = Math.hypot(nB.x - nA.x, nB.y - nA.y);
+      const mat = MATERIALS[b.mat];
+      const halfMass = (len * mat.massPerPx) * 0.5;
+      nA.mass += halfMass;
+      nB.mass += halfMass;
+      return {
+        a: iA, b: iB,
+        mat: b.mat,
+        restLen: len,
+        stress: 0,
+        broken: false
+      };
+    });
+
+    // Spawn vehicle(s) on the left bank
+    const vSpec = VEHICLES[lvl.vehicle];
+    const skin = SKINS.find(s => s.id === state.save.selectedSkin);
+    const vColor = (skin && skin.color) ? skin.color : vSpec.color;
+    state.vehicles = [];
+    const count = lvl.convoy || 1;
+    for (let c = 0; c < count; c++) {
+      const startX = Math.max(45, lvl.leftX - 85 - c * 115);
+      const startY = lvl.leftY - vSpec.wheelR - 2;
+      state.vehicles.push({
+        spec: vSpec,
+        color: vColor,
+        x: startX,
+        y: startY,
+        vx: vSpec.speed,
+        vy: 0,
+        angle: 0,
+        wheelAngle: 0,
+        finished: false,
+        crashed: false
+      });
+    }
+
+    state.particles = [];
+    state.peakStress = 0;
+    state.simElapsed = 0;
+    state.mode = 'sim';
+    SoundFX.click();
+    saveCurrentBridge();
+    updateBuildHUD();
+  }
+
+  function stopSimulation() {
+    state.mode = 'build';
+    state.vehicles = [];
+    state.particles = [];
+    hideAllModals();
+    updateBuildHUD();
+  }
+
+  function spawnParticles(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1 + Math.random() * 4;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        life: 1,
+        color,
+        size: 2 + Math.random() * 3
+      });
+    }
+  }
+
+  function stepPhysics() {
+    const lvl = state.currentLevel;
+    const subSteps = 14;
+    const dt = 1 / subSteps;
+    const gravity = 0.24;
+
+    for (let step = 0; step < subSteps; step++) {
+      // 1. Verlet integration for bridge nodes
+      for (const n of state.simNodes) {
+        if (n.pinned) continue;
+        const vx = (n.x - n.oldX) * 0.996;
+        const vy = (n.y - n.oldY) * 0.996;
+        n.oldX = n.x;
+        n.oldY = n.y;
+        n.x += vx;
+        n.y += vy + gravity * dt * dt * 2.1;
+      }
+
+      // 2. Solve beam constraints (multiple relaxation iterations)
+      const iters = 6;
+      for (let it = 0; it < iters; it++) {
+        for (const b of state.simBeams) {
+          if (b.broken) continue;
+          const nA = state.simNodes[b.a];
+          const nB = state.simNodes[b.b];
+          const dx = nB.x - nA.x;
+          const dy = nB.y - nA.y;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const diff = dist - b.restLen;
+
+          const mat = MATERIALS[b.mat];
+          // Cables only resist tension (diff > 0)
+          if (mat.tensionOnly && diff <= 0) {
+            if (it === 0) b.stress *= 0.85;
+            continue;
+          }
+
+          const corr = (diff / dist) * mat.stiffness;
+          const invMassA = nA.pinned ? 0 : 1 / nA.mass;
+          const invMassB = nB.pinned ? 0 : 1 / nB.mass;
+          const totalInv = invMassA + invMassB;
+          if (totalInv === 0) continue;
+
+          const px = dx * corr;
+          const py = dy * corr;
+          if (!nA.pinned) {
+            nA.x += px * (invMassA / totalInv);
+            nA.y += py * (invMassA / totalInv);
+          }
+          if (!nB.pinned) {
+            nB.x -= px * (invMassB / totalInv);
+            nB.y -= py * (invMassB / totalInv);
+          }
+
+          // Stress calculation on final iteration
+          if (it === iters - 1) {
+            // Force proxy scaled to material limits
+            const forceMag = Math.abs(diff) * 95 * mat.stiffness;
+            const limit = diff >= 0 ? mat.maxTension : mat.maxComp;
+            const instStress = limit > 0 ? forceMag / limit : 0;
+            b.stress = b.stress * 0.8 + instStress * 0.2;
+            if (b.stress > state.peakStress) state.peakStress = b.stress;
+
+            if (b.stress > 1.0 && state.simElapsed > 0.25) {
+              b.broken = true;
+              state.shakeTime = 0.25;
+              SoundFX.snap();
+              spawnParticles((nA.x + nB.x) / 2, (nA.y + nB.y) / 2, mat.color, 14);
+            }
+          }
+        }
+      }
+
+      // 3. Vehicle physics & road/terrain collisions
+      for (const v of state.vehicles) {
+        if (v.finished || v.crashed) continue;
+
+        v.vy += gravity * dt * 2.1;
+        v.x += v.vx * dt;
+        v.y += v.vy * dt;
+        v.wheelAngle += (v.vx * dt) / v.spec.wheelR;
+
+        // Check two wheels: rear and front
+        const halfWB = v.spec.wheelBase * 0.5;
+        const wOffsets = [-halfWB, halfWB];
+        let groundedCount = 0;
+        const wheelHits = [];
+
+        for (const ox of wOffsets) {
+          const wx = v.x + ox * Math.cos(v.angle);
+          const wy = v.y + ox * Math.sin(v.angle) + v.spec.wheelR;
+
+          let bestY = Infinity;
+          let hitBeam = null;
+          let hitT = 0;
+
+          // Left bank surface
+          if (wx >= 0 && wx <= lvl.leftX && wy >= lvl.leftY - 6 && wy <= lvl.leftY + 24) {
+            bestY = lvl.leftY;
+          }
+          // Right bank surface
+          if (wx >= lvl.rightX && wx <= WORLD_W && wy >= lvl.rightY - 6 && wy <= lvl.rightY + 24) {
+            bestY = Math.min(bestY, lvl.rightY);
+          }
+
+          // Road deck segments
+          for (const b of state.simBeams) {
+            if (b.broken || b.mat !== 'road') continue;
+            const nA = state.simNodes[b.a];
+            const nB = state.simNodes[b.b];
+            const minX = Math.min(nA.x, nB.x) - 4;
+            const maxX = Math.max(nA.x, nB.x) + 4;
+            if (wx < minX || wx > maxX) continue;
+
+            const dx = nB.x - nA.x;
+            const t = Math.abs(dx) < 1 ? 0.5 : Math.max(0, Math.min(1, (wx - nA.x) / dx));
+            const segY = nA.y + t * (nB.y - nA.y) - 3;
+            if (wy >= segY && wy <= segY + 28 && segY < bestY) {
+              bestY = segY;
+              hitBeam = b;
+              hitT = t;
+            }
+          }
+
+          if (bestY < Infinity) {
+            const pen = wy - bestY;
+            if (pen > 0) {
+              groundedCount++;
+              wheelHits.push({ ox, bestY, pen });
+              // Apply vehicle weight downward onto the road segment nodes!
+              if (hitBeam) {
+                const nA = state.simNodes[hitBeam.a];
+                const nB = state.simNodes[hitBeam.b];
+                const load = (v.spec.mass * 0.5) * gravity * dt * 2.2;
+                if (!nA.pinned) nA.y += load * (1 - hitT) / nA.mass;
+                if (!nB.pinned) nB.y += load * hitT / nB.mass;
+              }
+            }
+          }
+        }
+
+        if (groundedCount > 0) {
+          const avgPen = wheelHits.reduce((s, h) => s + h.pen, 0) / groundedCount;
+          v.y -= avgPen * 0.65;
+          if (v.vy > 0) v.vy *= 0.4;
+          // Drive forward at target speed
+          v.vx = v.vx * 0.92 + v.spec.speed * 0.08;
+
+          if (wheelHits.length === 2) {
+            const targetAng = Math.atan2(wheelHits[1].bestY - wheelHits[0].bestY, v.spec.wheelBase);
+            v.angle = v.angle * 0.8 + Math.max(-0.55, Math.min(0.55, targetAng)) * 0.2;
+          } else {
+            v.angle *= 0.95;
+          }
+        } else {
+          v.angle += 0.002 * dt;
+        }
+
+        // Check water / out-of-bounds crash
+        if (v.y > lvl.waterY + 15 || v.x < -60 || v.y > WORLD_H + 50) {
+          v.crashed = true;
+          SoundFX.splash();
+          spawnParticles(v.x, lvl.waterY, WORLDS[lvl.worldIdx].water, 22);
+          triggerFailure('Your vehicle plunged into the chasm!');
+          return;
+        }
+
+        // Check victory flag on right bank
+        const flagX = Math.min(WORLD_W - 60, lvl.rightX + 95);
+        if (v.x >= flagX && !v.crashed) {
+          v.finished = true;
+        }
+      }
+    }
+
+    if (state.vehicles.length > 0 && state.vehicles.every(v => v.finished)) {
+      triggerVictory();
+    }
+  }
+
+  function triggerVictory() {
+    state.mode = 'paused';
+    SoundFX.victory();
+    const lvl = state.currentLevel;
+    const cost = totalBridgeCost();
+    const budgetPct = lvl.budget === Infinity ? 50 : Math.round((cost / lvl.budget) * 100);
+    const stressPct = Math.min(100, Math.round(state.peakStress * 100));
+
+    let stars = 1;
+    if (lvl.budget === Infinity || budgetPct <= 85) stars = 2;
+    if ((lvl.budget === Infinity || budgetPct <= 70) && stressPct <= 95) stars = 3;
+
+    let coinsEarned = 30 + stars * 20;
+    if (lvl.mode === 'campaign') {
+      const prevStars = state.save.stars[lvl.id] || 0;
+      if (prevStars === 0) coinsEarned += 40;
+      if (stars > prevStars) state.save.stars[lvl.id] = stars;
+      const prevBest = state.save.bestCost[lvl.id];
+      if (prevBest === undefined || budgetPct < prevBest) state.save.bestCost[lvl.id] = budgetPct;
+      if (lvl.id >= state.save.unlockedLevel && lvl.id < 50) {
+        state.save.unlockedLevel = lvl.id + 1;
+      }
+    } else if (lvl.mode === 'challenge') {
+      coinsEarned = state.save.challengesDone[lvl.id] ? 40 : lvl.reward;
+      state.save.challengesDone[lvl.id] = true;
+    }
+
+    state.save.coins += coinsEarned;
+    writeSave();
+
+    // Populate Victory Modal
+    $('vic-cost').textContent = lvl.budget === Infinity ? `$${cost}` : `${budgetPct}%`;
+    $('vic-stress').textContent = `${stressPct}%`;
+    $('vic-coins').textContent = `+${coinsEarned} 🪙`;
+
+    const starEls = $('victory-stars').children;
+    for (let i = 0; i < 3; i++) {
+      starEls[i].className = i < stars ? 'text-yellow-400 star-pop' : 'text-slate-700';
+      starEls[i].style.animationDelay = `${i * 0.14}s`;
+    }
+    $('btn-vic-next').classList.toggle('hidden', lvl.mode !== 'campaign' || lvl.id >= 50);
+    $('modal-victory').classList.remove('hidden');
+  }
+
+  function triggerFailure(reason) {
+    state.mode = 'paused';
+    SoundFX.fail();
+    $('fail-reason').textContent = reason;
+    $('modal-failure').classList.remove('hidden');
+  }
+
+  // =========================================================================
+  // 10. CANVAS COORDINATES, RENDERING & MENU BACKGROUND
+  // =========================================================================
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    const wrap = $('canvas-wrap');
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+    const lvl = state.currentLevel;
+    if (!lvl) {
+      const scale = Math.min(rect.width / WORLD_W, rect.height / WORLD_H);
+      state.view.scale = scale;
+      state.view.offsetX = (rect.width - WORLD_W * scale) / 2;
+      state.view.offsetY = (rect.height - WORLD_H * scale) / 2;
+      return;
+    }
+
+    // Focus camera on the active bridge span so beams & nodes are large and easy to drag
+    const anchorYs = lvl.anchors.map(a => a.y);
+    const minX = Math.max(0, lvl.leftX - 110);
+    const maxX = Math.min(WORLD_W, lvl.rightX + 140);
+    const minY = Math.max(10, Math.min(lvl.leftY, lvl.rightY, ...anchorYs) - 140);
+    const maxY = Math.min(WORLD_H, lvl.waterY + 45);
+    const boxW = Math.max(280, maxX - minX);
+    const boxH = Math.max(220, maxY - minY);
+    const baseScale = Math.min(rect.width / boxW, rect.height / boxH);
+    const scale = baseScale * state.view.userZoom;
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+
+    state.view.scale = scale;
+    state.view.offsetX = rect.width / 2 - cx * scale;
+    state.view.offsetY = rect.height / 2 - cy * scale;
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left - state.view.offsetX) / state.view.scale;
+    const y = (clientY - rect.top - state.view.offsetY) / state.view.scale;
+    return { x, y };
+  }
+
+  function findSnapPoint(wx, wy, ignoreNodeId = null) {
+    // 1. Prefer snapping to existing node within SNAP_RADIUS
+    let bestNode = null;
+    let bestD = SNAP_RADIUS;
+    for (const n of state.nodes) {
+      if (n.id === ignoreNodeId) continue;
+      const d = Math.hypot(n.x - wx, n.y - wy);
+      if (d < bestD) {
+        bestD = d;
+        bestNode = n;
+      }
+    }
+    if (bestNode) return { x: bestNode.x, y: bestNode.y, node: bestNode };
+
+    // 2. Otherwise snap to grid
+    const gx = Math.round(wx / GRID_SIZE) * GRID_SIZE;
+    const gy = Math.round(wy / GRID_SIZE) * GRID_SIZE;
+    return {
+      x: Math.max(GRID_SIZE, Math.min(WORLD_W - GRID_SIZE, gx)),
+      y: Math.max(GRID_SIZE, Math.min(WORLD_H - GRID_SIZE, gy)),
+      node: null
+    };
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+  }
+
+  function stressColor(baseColor, stress) {
+    if (!state.showStress || state.mode === 'build') return baseColor;
+    if (stress < 0.45) return '#22c55e';
+    if (stress < 0.75) return '#eab308';
+    if (stress < 0.92) return '#f97316';
+    return '#ef4444';
+  }
+
+  function renderGame() {
+    if (state.screen !== 'game' || !state.currentLevel) return;
+    const lvl = state.currentLevel;
+    const world = WORLDS[lvl.worldIdx];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rect = canvas.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    // Apply camera transform + screen shake
+    let shakeX = 0, shakeY = 0;
+    if (state.shakeTime > 0) {
+      shakeX = (Math.random() - 0.5) * 8;
+      shakeY = (Math.random() - 0.5) * 8;
+    }
+    ctx.translate(state.view.offsetX + shakeX, state.view.offsetY + shakeY);
+    ctx.scale(state.view.scale, state.view.scale);
+
+    // 1. Sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    skyGrad.addColorStop(0, world.skyTop);
+    skyGrad.addColorStop(1, world.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(-400, -200, WORLD_W + 800, WORLD_H + 400);
+
+    // Parallax hills
+    ctx.fillStyle = world.hill2;
+    ctx.beginPath();
+    ctx.moveTo(0, WORLD_H);
+    ctx.lineTo(0, 320);
+    ctx.quadraticCurveTo(240, 210, 500, 310);
+    ctx.quadraticCurveTo(780, 200, WORLD_W, 290);
+    ctx.lineTo(WORLD_W, WORLD_H);
+    ctx.fill();
+
+    // 2. Grid in Build Mode
+    if (state.mode === 'build') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= WORLD_W; x += GRID_SIZE) { ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); }
+      for (let y = 0; y <= WORLD_H; y += GRID_SIZE) { ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); }
+      ctx.stroke();
+    }
+
+    // 3. Water / Lava
+    ctx.fillStyle = world.water;
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(0, lvl.waterY, WORLD_W, WORLD_H - lvl.waterY + 200);
+    ctx.globalAlpha = 1;
+
+    // 4. Terrain Cliffs (Left & Right banks)
+    ctx.fillStyle = world.cliff;
+    ctx.fillRect(-200, lvl.leftY, lvl.leftX + 200, WORLD_H - lvl.leftY + 200);
+    ctx.fillRect(lvl.rightX, lvl.rightY, WORLD_W - lvl.rightX + 200, WORLD_H - lvl.rightY + 200);
+
+    // Grass/Top surface
+    ctx.fillStyle = world.ground;
+    ctx.fillRect(-200, lvl.leftY, lvl.leftX + 200, 12);
+    ctx.fillRect(lvl.rightX, lvl.rightY, WORLD_W - lvl.rightX + 200, 12);
+
+    // Mid pillars if any
+    for (const a of lvl.anchors) {
+      if (a.type === 'pillar') {
+        ctx.fillStyle = world.cliff;
+        ctx.fillRect(a.x - 18, a.y, 36, WORLD_H - a.y + 100);
+        ctx.fillStyle = world.ground;
+        ctx.fillRect(a.x - 20, a.y, 40, 8);
+      }
+    }
+
+    // Finish Flag on right bank
+    const flagX = Math.min(WORLD_W - 60, lvl.rightX + 95);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(flagX, lvl.rightY); ctx.lineTo(flagX, lvl.rightY - 54); ctx.stroke();
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath(); ctx.moveTo(flagX, lvl.rightY - 54); ctx.lineTo(flagX + 28, lvl.rightY - 43); ctx.lineTo(flagX, lvl.rightY - 32); ctx.fill();
+
+    // 5. Draw Beams
+    const activeNodes = state.mode === 'build' ? state.nodes : state.simNodes;
+    const activeBeams = state.mode === 'build' ? state.beams : state.simBeams;
+
+    const nodeLookup = state.mode === 'build'
+      ? new Map(activeNodes.map(n => [n.id, n]))
+      : null;
+
+    function drawStyledBeam(x1, y1, x2, y2, matKey, stressVal = 0, alpha = 1, overrideColor = null) {
+      const mat = MATERIALS[matKey];
+      const mainColor = overrideColor || stressColor(mat.color, stressVal);
+      const border = overrideColor || stressColor(mat.borderColor, stressVal);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+
+      // Outer border / plank outline
+      ctx.strokeStyle = border;
+      ctx.lineWidth = mat.width + 3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      // Inner beam fill
+      ctx.strokeStyle = mainColor;
+      ctx.lineWidth = mat.width - 1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      if (matKey === 'road') {
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (matKey === 'wood') {
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x1, y1 - 2); ctx.lineTo(x2, y2 - 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (const b of activeBeams) {
+      if (b.broken) continue;
+      const nA = state.mode === 'build' ? nodeLookup.get(b.a) : activeNodes[b.a];
+      const nB = state.mode === 'build' ? nodeLookup.get(b.b) : activeNodes[b.b];
+      if (!nA || !nB) continue;
+      drawStyledBeam(nA.x, nA.y, nB.x, nB.y, b.mat, b.stress || 0);
+    }
+
+    // 6. Full-size Drag Preview Beam
+    if (state.mode === 'build' && state.pointer.down && state.pointer.startNode && state.pointer.snapPos) {
+      const s = state.pointer.startNode;
+      const e = state.pointer.snapPos;
+      const len = Math.hypot(e.x - s.x, e.y - s.y);
+      const mat = MATERIALS[state.tool];
+      if (mat && len > 8) {
+        const cost = beamCost(state.tool, len);
+        const canAfford = state.currentLevel.budget === Infinity || totalBridgeCost() + cost <= state.currentLevel.budget;
+        const validLen = len <= mat.maxLen;
+        const ok = canAfford && validLen;
+
+        drawStyledBeam(s.x, s.y, e.x, e.y, state.tool, 0, 0.88, ok ? null : '#ef4444');
+
+        // Glowing start & end rings
+        for (const pt of [s, e]) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 15, 0, Math.PI * 2);
+          ctx.strokeStyle = ok ? 'rgba(255, 255, 255, 0.85)' : 'rgba(248, 113, 113, 0.9)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Clear Cost pill above midpoint
+        const mx = (s.x + e.x) / 2;
+        const my = (s.y + e.y) / 2 - 24;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(mx - 40, my - 13, 80, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = ok ? '#34d399' : '#fb7185';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(validLen ? `$${cost}` : 'Too Long', mx, my + 3);
+      }
+    }
+
+    // 7. Draw Nodes (larger, clearer joints)
+    for (const n of activeNodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.pinned ? 10.5 : 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = n.pinned ? '#ef4444' : '#fde68a';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+    }
+
+    // Hover / Snap Ring
+    if (state.mode === 'build' && state.pointer.snapPos && state.tool !== 'erase') {
+      const sp = state.pointer.snapPos;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 17, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 8. Draw Vehicles
+    for (const v of state.vehicles) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      ctx.rotate(v.angle);
+      const wb = v.spec.wheelBase;
+      const bh = v.spec.bodyH;
+      const wr = v.spec.wheelR;
+
+      // Chassis
+      ctx.fillStyle = v.color;
+      ctx.beginPath();
+      ctx.roundRect(-wb * 0.62, -bh - 4, wb * 1.24, bh, 5);
+      ctx.fill();
+      // Cab window
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(wb * 0.1, -bh, wb * 0.36, bh * 0.48);
+
+      // Wheels
+      for (const wx of [-wb * 0.42, wb * 0.42]) {
+        ctx.save();
+        ctx.translate(wx, 0);
+        ctx.rotate(v.wheelAngle);
+        ctx.beginPath(); ctx.arc(0, 0, wr, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#94a3b8'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-wr + 3, 0); ctx.lineTo(wr - 3, 0); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 9. Particles
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 11. POINTER INPUT (DRAG & CONNECT + ERASE)
+  // =========================================================================
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'build') return;
+    const w = screenToWorld(e.clientX, e.clientY);
+    state.pointer.down = true;
+    state.pointer.x = w.x;
+    state.pointer.y = w.y;
+
+    if (state.tool === 'erase') {
+      eraseAt(w.x, w.y);
+      return;
+    }
+
+    if (state.tool === 'move') {
+      const snap = findSnapPoint(w.x, w.y);
+      if (snap.node && !snap.node.pinned) {
+        saveUndoSnapshot();
+        state.pointer.moveNode = snap.node;
+      }
+      return;
+    }
+
+    const snap = findSnapPoint(w.x, w.y);
+    if (snap.node) {
+      state.pointer.startNode = snap.node;
+      state.pointer.snapPos = snap;
+    } else {
+      state.pointer.startNode = null;
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state.mode !== 'build') return;
+    const w = screenToWorld(e.clientX, e.clientY);
+    state.pointer.x = w.x;
+    state.pointer.y = w.y;
+
+    if (state.tool === 'erase') {
+      if (state.pointer.down) eraseAt(w.x, w.y);
+      state.pointer.snapPos = null;
+      return;
+    }
+
+    if (state.tool === 'move') {
+      if (state.pointer.down && state.pointer.moveNode) {
+        const target = findSnapPoint(w.x, w.y, state.pointer.moveNode.id);
+        if (!target.node) {
+          state.pointer.moveNode.x = target.x;
+          state.pointer.moveNode.y = target.y;
+          // Recalculate connected beam costs
+          const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+          for (const b of state.beams) {
+            if (b.a === state.pointer.moveNode.id || b.b === state.pointer.moveNode.id) {
+              const nA = nodeMap.get(b.a);
+              const nB = nodeMap.get(b.b);
+              if (nA && nB) b.cost = beamCost(b.mat, Math.hypot(nB.x - nA.x, nB.y - nA.y));
+            }
+          }
+          updateBuildHUD();
+        }
+        state.pointer.snapPos = target;
+      } else {
+        state.pointer.snapPos = findSnapPoint(w.x, w.y);
+      }
+      return;
+    }
+
+    const ignoreId = state.pointer.startNode ? state.pointer.startNode.id : null;
+    state.pointer.snapPos = findSnapPoint(w.x, w.y, ignoreId);
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!state.pointer.down) return;
+    state.pointer.down = false;
+    if (state.pointer.moveNode) saveCurrentBridge();
+    state.pointer.moveNode = null;
+
+    if (state.mode === 'build' && state.tool !== 'erase' && state.tool !== 'move' && state.pointer.startNode && state.pointer.snapPos) {
+      const s = state.pointer.startNode;
+      const target = state.pointer.snapPos;
+      const len = Math.hypot(target.x - s.x, target.y - s.y);
+      const mat = MATERIALS[state.tool];
+
+      if (len >= 12 && len <= mat.maxLen) {
+        const cost = beamCost(state.tool, len);
+        const budget = state.currentLevel.budget;
+        if (budget === Infinity || totalBridgeCost() + cost <= budget) {
+          // Check duplicate beam
+          const endId = target.node ? target.node.id : (Math.max(0, ...state.nodes.map(n => n.id)) + 1);
+          const dup = target.node && state.beams.some(b =>
+            (b.a === s.id && b.b === endId) || (b.a === endId && b.b === s.id)
+          );
+          if (!dup) {
+            saveUndoSnapshot();
+            if (!target.node) {
+              state.nodes.push({ id: endId, x: target.x, y: target.y, pinned: false });
+            }
+            state.beams.push({ a: s.id, b: endId, mat: state.tool, cost });
+            SoundFX.place(state.tool);
+            saveCurrentBridge();
+            updateBuildHUD();
+          }
+        }
+      }
+    }
+    state.pointer.startNode = null;
+  });
+
+  function eraseAt(wx, wy) {
+    const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+    let hitIdx = -1;
+    let minDist = 16;
+    state.beams.forEach((b, idx) => {
+      const nA = nodeMap.get(b.a);
+      const nB = nodeMap.get(b.b);
+      if (!nA || !nB) return;
+      const d = distToSegment(wx, wy, nA.x, nA.y, nB.x, nB.y);
+      if (d < minDist) { minDist = d; hitIdx = idx; }
+    });
+    if (hitIdx !== -1) {
+      saveUndoSnapshot();
+      state.beams.splice(hitIdx, 1);
+      // Clean orphan non-pinned nodes
+      const used = new Set();
+      state.beams.forEach(b => { used.add(b.a); used.add(b.b); });
+      state.nodes = state.nodes.filter(n => n.pinned || used.has(n.id));
+      SoundFX.erase();
+      updateBuildHUD();
+    }
+  }
+
+  // =========================================================================
+  // 12. MAIN GAME LOOP & MENU ANIMATION
+  // =========================================================================
+  let lastTime = 0;
+  function mainLoop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+
+    if (state.screen === 'game' && state.mode === 'sim') {
+      state.simElapsed += dt * state.simSpeed;
+      for (let i = 0; i < state.simSpeed; i++) {
+        if (state.mode === 'sim') stepPhysics();
+      }
+      if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life -= 0.025;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+      const stressPct = Math.min(100, Math.round(state.peakStress * 100));
+      const sEl = $('hud-stress');
+      sEl.textContent = `${stressPct}%`;
+      sEl.className = stressPct > 85 ? 'text-rose-400' : stressPct > 60 ? 'text-amber-300' : 'text-emerald-400';
+    }
+
+    renderGame();
+    requestAnimationFrame(mainLoop);
+  }
+
+  function drawMenuBackground() {
+    const mc = $('menuBgCanvas');
+    const mctx = mc.getContext('2d');
+    mc.width = window.innerWidth;
+    mc.height = window.innerHeight;
+    mctx.clearRect(0, 0, mc.width, mc.height);
+    mctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+    mctx.lineWidth = 2;
+    const y = mc.height * 0.72;
+    const step = 60;
+    mctx.beginPath();
+    mctx.moveTo(0, y); mctx.lineTo(mc.width, y);
+    for (let x = 0; x < mc.width; x += step) {
+      mctx.moveTo(x, y); mctx.lineTo(x + step / 2, y - 55);
+      mctx.lineTo(x + step, y);
+      mctx.moveTo(x + step / 2, y - 55); mctx.lineTo(x + step * 1.5, y - 55);
+    }
+    mctx.stroke();
+  }
+
+  // =========================================================================
+  // 13. EVENT LISTENERS
+  // =========================================================================
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    if (state.screen === 'menu') drawMenuBackground();
+  });
+
+  // Main Menu
+  $('btn-play-campaign').addEventListener('click', () => { SoundFX.click(); showScreen('levels'); });
+  $('btn-play-sandbox').addEventListener('click', () => { SoundFX.click(); showScreen('sandbox'); });
+  $('btn-play-challenge').addEventListener('click', () => { SoundFX.click(); showScreen('challenges'); });
+  $('btn-open-garage').addEventListener('click', () => { SoundFX.click(); showScreen('garage'); });
+  $('btn-menu-help').addEventListener('click', () => { SoundFX.click(); $('modal-help').classList.remove('hidden'); });
+  $('btn-help-close').addEventListener('click', () => $('modal-help').classList.add('hidden'));
+  $('btn-help-ok').addEventListener('click', () => $('modal-help').classList.add('hidden'));
+
+  $('btn-menu-mute').addEventListener('click', () => {
+    state.save.muted = !state.save.muted;
+    writeSave();
+    refreshMenuStats();
+  });
+
+  $('btn-reset-save').addEventListener('click', () => $('modal-confirm-reset').classList.remove('hidden'));
+  $('btn-reset-cancel').addEventListener('click', () => $('modal-confirm-reset').classList.add('hidden'));
+  $('btn-reset-confirm').addEventListener('click', () => {
+    state.save = defaultSave();
+    writeSave();
+    $('modal-confirm-reset').classList.add('hidden');
+    refreshMenuStats();
+  });
+
+  // Navigation Backs
+  $('btn-levels-back').addEventListener('click', () => { SoundFX.click(); showScreen('menu'); });
+  $('btn-challenges-back').addEventListener('click', () => { SoundFX.click(); showScreen('menu'); });
+  $('btn-sandbox-back').addEventListener('click', () => { SoundFX.click(); showScreen('menu'); });
+  $('btn-garage-back').addEventListener('click', () => { SoundFX.click(); showScreen('menu'); });
+
+  // Sandbox
+  document.querySelectorAll('.sandbox-budget-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SoundFX.click();
+      state.sandboxConfig.budget = btn.dataset.sbudget === 'unlimited' ? Infinity : Number(btn.dataset.sbudget);
+      renderSandboxSetup();
+    });
+  });
+
+  $('btn-start-sandbox').addEventListener('click', () => {
+    SoundFX.click();
+    const p = SANDBOX_PRESETS.find(x => x.id === state.sandboxConfig.preset) || SANDBOX_PRESETS[0];
+    startLevel({
+      id: 'sandbox',
+      mode: 'sandbox',
+      name: p.name,
+      worldIdx: p.worldIdx,
+      leftX: p.leftX, rightX: p.rightX,
+      leftY: p.leftY, rightY: p.rightY,
+      waterY: 500,
+      anchors: p.anchors,
+      vehicle: state.sandboxConfig.vehicle,
+      allowed: ['road', 'wood', 'steel', 'cable'],
+      budget: state.sandboxConfig.budget,
+      convoy: 1
+    });
+  });
+
+  // Gameplay Controls
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.mode !== 'build') return;
+      SoundFX.click();
+      state.tool = btn.dataset.tool;
+      updateMaterialButtons();
+    });
+  });
+
+  $('btn-undo').addEventListener('click', undo);
+  $('btn-redo').addEventListener('click', redo);
+  $('btn-clear').addEventListener('click', clearBridge);
+
+  $('btn-test-bridge').addEventListener('click', () => {
+    if (state.mode === 'build') startSimulation();
+    else stopSimulation();
+  });
+
+  $('btn-sim-speed').addEventListener('click', () => {
+    state.simSpeed = state.simSpeed === 1 ? 2 : 1;
+    $('btn-sim-speed').textContent = `${state.simSpeed}x`;
+  });
+
+  $('btn-stress-toggle').addEventListener('click', () => {
+    state.showStress = !state.showStress;
+    $('btn-stress-toggle').textContent = `Stress: ${state.showStress ? 'ON' : 'OFF'}`;
+  });
+
+  $('btn-zoom-in').addEventListener('click', () => {
+    state.view.userZoom = Math.min(2.0, +(state.view.userZoom + 0.15).toFixed(2));
+    resizeCanvas();
+  });
+  $('btn-zoom-out').addEventListener('click', () => {
+    state.view.userZoom = Math.max(0.65, +(state.view.userZoom - 0.15).toFixed(2));
+    resizeCanvas();
+  });
+  $('btn-zoom-fit').addEventListener('click', () => {
+    state.view.userZoom = 1;
+    resizeCanvas();
+  });
+
+  // Pause Modal
+  $('btn-pause').addEventListener('click', () => {
+    SoundFX.click();
+    state.prevMode = state.mode;
+    state.mode = 'paused';
+    $('pause-level-name').textContent = $('hud-level-title').textContent;
+    $('modal-pause').classList.remove('hidden');
+  });
+  $('btn-resume').addEventListener('click', () => {
+    $('modal-pause').classList.add('hidden');
+    state.mode = state.prevMode || 'build';
+  });
+  $('btn-pause-restart').addEventListener('click', () => {
+    $('modal-pause').classList.add('hidden');
+    clearBridge();
+  });
+  $('btn-pause-mute').addEventListener('click', () => {
+    state.save.muted = !state.save.muted;
+    writeSave();
+    refreshMenuStats();
+  });
+  $('btn-pause-levels').addEventListener('click', () => {
+    hideAllModals();
+    showScreen(state.currentLevel?.mode === 'challenge' ? 'challenges' : 'levels');
+  });
+  $('btn-pause-menu').addEventListener('click', () => {
+    hideAllModals();
+    showScreen('menu');
+  });
+
+  // Victory Modal
+  $('btn-vic-replay').addEventListener('click', () => {
+    $('modal-victory').classList.add('hidden');
+    stopSimulation();
+  });
+  $('btn-vic-next').addEventListener('click', () => {
+    const nextId = (state.currentLevel?.id || 1) + 1;
+    const nextLvl = CAMPAIGN_LEVELS.find(l => l.id === nextId);
+    if (nextLvl) startLevel(nextLvl);
+  });
+  $('btn-vic-levels').addEventListener('click', () => {
+    hideAllModals();
+    showScreen(state.currentLevel?.mode === 'challenge' ? 'challenges' : 'levels');
+  });
+
+  // Failure Modal
+  $('btn-fail-edit').addEventListener('click', () => {
+    $('modal-failure').classList.add('hidden');
+    stopSimulation();
+  });
+  $('btn-fail-clear').addEventListener('click', () => {
+    $('modal-failure').classList.add('hidden');
+    clearBridge();
+  });
+  $('btn-fail-levels').addEventListener('click', () => {
+    hideAllModals();
+    showScreen(state.currentLevel?.mode === 'challenge' ? 'challenges' : 'levels');
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (state.screen !== 'game') return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (state.mode === 'build') startSimulation();
+      else if (state.mode === 'sim') stopSimulation();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      redo();
+    } else if (e.key === 'Escape') {
+      $('btn-pause').click();
+    }
+  });
+
+  // =========================================================================
+  // 14. INIT
+  // =========================================================================
+  window.addEventListener('load', () => {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    drawMenuBackground();
+    showScreen('menu');
+    requestAnimationFrame(mainLoop);
+  });
+})();
+</script>
+</body>
+</html>
